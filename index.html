@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CVPulse — AI Resume Enhancer & Skill Studio</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #101726;
+      --panel-2: #172133;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-2: #4f46e5;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --rose: #f43f5e;
+      --cv-accent: #2563eb;
+      --radius: 16px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Header */
+    .topbar {
+      min-height: 64px;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: rgba(16, 23, 38, 0.94);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { font-size: 11.5px; color: var(--muted); display: block; margin-top: 1px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .ats-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.2s ease;
+    }
+    .ats-pill:hover { border-color: var(--primary); }
+    .ats-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--emerald); }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(148, 163, 184, 0.4); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: transparent; color: #fff;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.32);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #fff;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: #cbd5e1;
+      padding: 5px 11px; font-size: 12px; border-radius: 8px;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+
+    /* Main Responsive Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(460px, 560px) 1fr;
+      height: calc(100vh - 64px);
+      overflow: hidden;
+    }
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 1fr; height: auto; overflow: visible; }
+    }
+
+    .studio {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    @media (max-width: 1120px) {
+      .studio { border-right: none; border-bottom: 1px solid var(--border); height: auto; overflow: visible; }
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      padding: 10px 14px;
+      background: rgba(9, 13, 22, 0.65);
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 520px) {
+      .nav-tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+    .nav-tab {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 9px 6px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: 0.18s ease;
+    }
+    .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .nav-tab.active {
+      background: var(--panel-2); color: #fff; border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.18);
+    }
+
+    .studio-body { padding: 18px; overflow-y: auto; flex: 1; }
+    @media (max-width: 768px) { .studio-body { padding: 14px; } }
+    .tab-pane { display: none; animation: fadeIn 0.2s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 14px; font-weight: 700; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 12.2px; line-height: 1.48; }
+
+    label.field-label {
+      display: block; font-size: 11px; font-weight: 700; color: var(--muted);
+      margin-bottom: 6px; margin-top: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    label.field-label:first-child { margin-top: 0; }
+
+    input[type="text"], input[type="email"], input[type="password"], select, textarea {
+      width: 100%; background: rgba(9, 13, 22, 0.78); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 13px; font-size: 13.5px; font-family: inherit; outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    }
+    textarea { resize: vertical; line-height: 1.5; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* PROMINENT AI PROMPT HERO CARD */
+    .prompt-hero {
+      background: linear-gradient(160deg, rgba(99, 102, 241, 0.14), rgba(16, 185, 129, 0.06) 60%, var(--panel-2));
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+    }
+    .prompt-hero-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px;
+    }
+    .prompt-hero-title {
+      font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: #fff;
+    }
+    .prompt-hero-sub {
+      font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.45;
+    }
+    .truth-badge {
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+      background: rgba(16, 185, 129, 0.14); color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+
+    .source-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: rgba(9, 13, 22, 0.55); border: 1px dashed rgba(99, 102, 241, 0.45);
+      border-radius: 12px; padding: 10px 13px; margin-bottom: 14px;
+    }
+    .source-badge { font-size: 12.5px; font-weight: 700; color: #e2e8f0; }
+    .source-sub { font-size: 11.5px; color: #a5b4fc; margin-top: 2px; }
+
+    .prompt-editor {
+      min-height: 132px;
+      padding: 14px 15px !important;
+      font-size: 13.8px !important;
+      border-radius: 14px !important;
+      background: rgba(9, 13, 22, 0.88) !important;
+      border: 1.5px solid rgba(148, 163, 184, 0.24) !important;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .prompt-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; margin-top: 8px; margin-bottom: 14px;
+    }
+    .char-counter { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .char-counter.near-limit { color: var(--amber); }
+
+    /* Quick-Start Preset Cards */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) { .preset-grid { grid-template-columns: 1fr; } }
+
+    .preset-card {
+      text-align: left;
+      background: rgba(9, 13, 22, 0.68);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+    .preset-card:hover {
+      border-color: rgba(129, 140, 248, 0.65);
+      background: rgba(99, 102, 241, 0.1);
+      transform: translateY(-1px);
+    }
+    .preset-card.selected {
+      border-color: var(--primary);
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.08));
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.22);
+    }
+    .preset-icon {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: rgba(99, 102, 241, 0.16); color: #a5b4fc;
+    }
+    .preset-card.selected .preset-icon { background: var(--primary); color: #fff; }
+    .preset-title { font-size: 13px; font-weight: 700; color: #f8fafc; }
+    .preset-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+
+    /* Prominent Enhance CV CTA */
+    .btn-enhance-cta {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 14px;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #059669 100%);
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.38);
+      transition: all 0.2s ease;
+    }
+    .btn-enhance-cta:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-enhance-cta:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .cta-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 14px; }
+    @media (max-width: 520px) { .cta-row { grid-template-columns: 1fr; } }
+
+    .dropzone {
+      border: 2px dashed rgba(99, 102, 241, 0.45); border-radius: var(--radius); padding: 24px 16px;
+      text-align: center; background: rgba(99, 102, 241, 0.05); cursor: pointer; transition: 0.2s ease;
+    }
+    .dropzone:hover, .dropzone.dragover { background: rgba(99, 102, 241, 0.14); border-color: #818cf8; }
+
+    .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .tpl-grid { grid-template-columns: 1fr; } }
+    .tpl-card {
+      background: rgba(9, 13, 22, 0.65); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 11px; cursor: pointer; transition: 0.18s ease;
+    }
+    .tpl-card:hover { border-color: rgba(148, 163, 184, 0.45); transform: translateY(-1px); }
+    .tpl-card.selected { border-color: var(--primary); background: rgba(99, 102, 241, 0.12); }
+    .tpl-swatch { height: 6px; border-radius: 4px; margin-bottom: 8px; }
+    .tpl-name { font-size: 13px; font-weight: 700; }
+    .tpl-desc { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .color-dot { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: 0.15s ease; }
+    .color-dot.active { border-color: #fff; transform: scale(1.12); }
+
+    /* Skills Pills */
+    .skill-group { margin-bottom: 12px; }
+    .skill-group-head { font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .skill-pill {
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12px; margin: 3px 4px 3px 0;
+    }
+    .skill-pill select { width: auto; padding: 1px 4px; font-size: 10.5px; border-radius: 6px; background: rgba(99, 102, 241, 0.18); border: none; color: #c7d2fe; }
+    .skill-pill button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+    .skill-pill button:hover { color: var(--rose); }
+
+    .suggest-pill {
+      display: inline-flex; align-items: center; gap: 5px; background: rgba(56, 189, 248, 0.12); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.32); border-radius: 999px; padding: 4px 10px; font-size: 12px;
+      font-weight: 600; cursor: pointer; margin: 3px 4px 3px 0; transition: 0.15s ease;
+    }
+    .suggest-pill:hover { background: rgba(56, 189, 248, 0.25); color: #fff; }
+
+    .learn-pill {
+      display: inline-flex; align-items: center; gap: 5px; background: rgba(245, 158, 11, 0.12); color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.32); border-radius: 999px; padding: 4px 10px; font-size: 12px;
+      font-weight: 600; margin: 3px 4px 3px 0;
+    }
+
+    /* Right Workspace */
+    .stage { background: #0d1322; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    @media (max-width: 1120px) { .stage { height: auto; overflow: visible; } }
+    .stage-bar {
+      padding: 10px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center;
+      justify-content: space-between; background: rgba(16, 23, 38, 0.65); gap: 10px; flex-wrap: wrap;
+    }
+    .view-switch { display: inline-flex; background: var(--panel); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
+    .view-btn { border: none; background: transparent; color: var(--muted); padding: 6px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .view-btn.active { background: var(--primary); color: #fff; }
+
+    .stage-scroll { flex: 1; overflow-y: auto; padding: 24px; display: flex; justify-content: center; align-items: flex-start; }
+    @media (max-width: 768px) { .stage-scroll { padding: 14px; } }
+
+    .cv-sheet {
+      width: 100%; max-width: 794px; min-height: 1020px; background: #ffffff; color: #0f172a;
+      border-radius: 6px; box-shadow: var(--shadow); padding: 40px 44px; line-height: 1.45; transition: all 0.2s ease;
+    }
+    @media (max-width: 640px) { .cv-sheet { padding: 24px 20px; min-height: auto; } }
+    .cv-sheet.serif { font-family: Georgia, "Times New Roman", serif; }
+    .cv-sheet.layout-banner_top { padding-top: 0; overflow: hidden; }
+    .cv-banner { background: var(--cv-accent); color: #fff; margin: 0 -44px 20px -44px; padding: 28px 44px; }
+    .cv-banner .cv-role { color: rgba(255,255,255,0.9); }
+    .cv-banner .cv-contact { color: rgba(255,255,255,0.85); }
+    .cv-header-center { text-align: center; }
+    .cv-name { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #0f172a; }
+    .cv-banner .cv-name { color: #fff; }
+    .cv-role { font-size: 13.5px; font-weight: 700; color: var(--cv-accent); margin-top: 2px; }
+    .cv-contact { font-size: 11.5px; color: #475569; margin-top: 6px; }
+    .cv-rule { height: 2px; background: var(--cv-accent); margin: 12px 0 16px; border-radius: 2px; }
+    .cv-two-col { display: grid; grid-template-columns: 32% 68%; gap: 22px; margin-top: 8px; }
+    @media (max-width: 640px) { .cv-two-col { grid-template-columns: 1fr; } }
+    .cv-sidebar { background: #f8fafc; padding: 14px; border-radius: 8px; border-left: 3px solid var(--cv-accent); }
+    .cv-sec-title {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--cv-accent); border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 14px 0 8px;
+    }
+    .cv-sec-title:first-child { margin-top: 0; }
+    .cv-p { font-size: 12.2px; color: #1e293b; }
+    .cv-skill-row { font-size: 12px; margin-bottom: 4px; color: #1e293b; }
+    .cv-exp-item { margin-bottom: 11px; }
+    .cv-exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .cv-exp-title { font-size: 12.8px; font-weight: 700; color: #0f172a; }
+    .cv-exp-period { font-size: 11.5px; color: #64748b; font-style: italic; white-space: nowrap; }
+    .cv-bullets { padding-left: 17px; margin-top: 4px; }
+    .cv-bullets li { font-size: 12px; margin-bottom: 3px; color: #1e293b; }
+
+    /* Analytics Panel */
+    .analytics-wrap { width: 100%; max-width: 860px; display: none; }
+    .analytics-wrap.active { display: block; }
+    .cv-sheet.hidden { display: none; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+    .kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin: 4px 0; }
+    .bar-track { height: 7px; background: rgba(148,163,184,0.16); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6366f1, #10b981); transition: width 0.35s ease; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .breakdown-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,0.1); font-size: 12.5px;
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+
+    .diag-item { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); background: rgba(9, 13, 22, 0.55); }
+    .diag-item.good { border-left: 3px solid var(--emerald); }
+    .diag-item.warn { border-left: 3px solid var(--amber); }
+    .item-box { background: rgba(9, 13, 22, 0.55); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 99; background: #1e293b; color: #fff;
+      border: 1px solid rgba(99,102,241,0.5); padding: 11px 16px; border-radius: 12px; font-size: 13px;
+      font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.45); opacity: 0; transform: translateY(10px);
+      pointer-events: none; transition: 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">CV</div>
+    <div>
+      <h1>CVPulse Studio</h1>
+      <span>Verified-Only AI Resume Enhancer • Transparent Match Score • PDF &amp; DOCX</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="ats-pill" onclick="switchStageView('analytics')" title="Click to view Match Score Breakdown">
+      <span class="ats-dot" id="atsDot"></span>
+      <span>Match Score: <strong id="topAtsScore">--</strong>/100</span>
+    </div>
+    <button class="btn" id="btnDownloadDocx" onclick="exportFile('docx')">Download DOCX</button>
+    <button class="btn btn-emerald" id="btnDownloadPdf" onclick="exportFile('pdf')">Download PDF</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="studio">
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="ai" onclick="switchTab('ai')">AI Prompt</button>
+      <button class="nav-tab" data-tab="upload" onclick="switchTab('upload')">Upload</button>
+      <button class="nav-tab" data-tab="templates" onclick="switchTab('templates')">Templates</button>
+      <button class="nav-tab" data-tab="skills" onclick="switchTab('skills')">Skills Lab</button>
+      <button class="nav-tab" data-tab="edit" onclick="switchTab('edit')">Edit CV</button>
+    </nav>
+
+    <div class="studio-body">
+      <!-- TAB 1: REDESIGNED CUSTOM PROMPT UI -->
+      <section class="tab-pane active" id="tab-ai">
+        <div class="prompt-hero">
+          <div class="prompt-hero-head">
+            <div>
+              <div class="prompt-hero-title">Tell AI How You Want to Improve Your Resume</div>
+              <div class="prompt-hero-sub">Refine wording, summary alignment, and action verbs strictly from your verified resume facts.</div>
+            </div>
+            <span class="truth-badge" title="No skills, dates, or metrics are ever fabricated">✓ Zero Fabrication</span>
+          </div>
+
+          <div class="source-bar">
+            <div>
+              <div class="source-badge" id="activeSourceLabel">Active CV: Sample Resume (Aarav Mehta)</div>
+              <div class="source-sub" id="activeSourceStats">11 verified skills • 2 roles</div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="document.getElementById('quickPdfInput').click()">Upload PDF / DOCX</button>
+            <input type="file" id="quickPdfInput" accept=".pdf,.docx,.txt,.md" hidden onchange="handleFileSelected(this.files[0])" />
+          </div>
+
+          <label class="field-label" for="aiPrompt">Custom instructions</label>
+          <textarea
+            id="aiPrompt"
+            class="prompt-editor"
+            maxlength="2000"
+            oninput="updatePromptCounter()"
+            placeholder="Example: Tailor my summary and experience bullets for a Backend Software Engineer role. Strengthen weak action verbs like 'Worked on' and 'Helped' while keeping all my verified technologies, dates, and metrics accurate."
+          ></textarea>
+
+          <div class="prompt-toolbar">
+            <span class="char-counter" id="charCounter">0 / 2000</span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-ghost" onclick="tryExamplePrompt()">Try Example</button>
+              <button type="button" class="btn-ghost" onclick="clearPrompt()">Clear Prompt</button>
+            </div>
+          </div>
+
+          <label class="field-label">Quick-start templates</label>
+          <div class="preset-grid" id="presetGrid">
+            <button type="button" class="preset-card" data-preset="swe" onclick="selectPreset('swe', this)">
+              <div class="preset-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <div>
+                <div class="preset-title">Senior SWE + Cloud</div>
+                <div class="preset-desc">Software &amp; cloud roles</div>
+              </div>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="data" onclick="selectPreset('data', this)">
+              <div class="preset-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+              </div>
+              <div>
+                <div class="preset-title">Data &amp; AI Upgrade</div>
+                <div class="preset-desc">AI and data careers</div>
+              </div>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="ats" onclick="selectPreset('ats', this)">
+              <div class="preset-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </div>
+              <div>
+                <div class="preset-title">ATS + Startup Boost</div>
+                <div class="preset-desc">ATS-friendly resumes</div>
+              </div>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="pm" onclick="selectPreset('pm', this)">
+              <div class="preset-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </div>
+              <div>
+                <div class="preset-title">Product Lead</div>
+                <div class="preset-desc">Product positions</div>
+              </div>
+            </button>
+          </div>
+
+          <label class="field-label" for="profileSelect">Target Job Profile</label>
+          <select id="profileSelect" onchange="onProfileChange()"></select>
+
+          <label class="field-label" for="jdInput">Optional job description</label>
+          <textarea id="jdInput" rows="3" placeholder="Paste job description for more precise matching..." oninput="document.getElementById('jdMirror').value = this.value"></textarea>
+
+          <label class="field-label" for="apiKeyInput">Optional Gemini API Key (blank = built-in offline factual AI)</label>
+          <input type="password" id="apiKeyInput" placeholder="AIza... (optional)" />
+
+          <div class="cta-row">
+            <button class="btn-enhance-cta" id="btnEnhance" onclick="runEnhance()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+              Enhance CV
+            </button>
+            <button class="btn" onclick="runAnalyze(); switchStageView('analytics');">Match Score</button>
+          </div>
+        </div>
+
+        <div class="card" id="enhanceReportCard" style="display:none;">
+          <div class="card-title">
+            <span>Verified Enhancement Report</span>
+            <span id="enhanceEngineBadge" style="font-size:11px; color:#6ee7b7;"></span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:13px;">
+            <span>Match Score: <strong id="scoreBefore">--</strong> → <strong style="color:#10b981;" id="scoreAfter">--</strong>/100</span>
+            <span id="scoreDeltaBadge" class="truth-badge"></span>
+          </div>
+          <div id="beforeAfterBreakdown" style="margin-bottom:10px; font-size:12px; color:#cbd5e1;"></div>
+          <ul id="changesList" style="padding-left:18px; font-size:12.5px; color:#cbd5e1; line-height:1.5; margin-bottom:12px;"></ul>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-emerald" style="flex:1;" onclick="exportFile('pdf')">Download Enhanced PDF</button>
+            <button class="btn" style="flex:1;" onclick="exportFile('docx')">Download DOCX</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: UPLOAD & MATCH -->
+      <section class="tab-pane" id="tab-upload">
+        <div class="card">
+          <div class="card-title">Upload Resume File</div>
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <div style="font-size:26px; margin-bottom:6px;">📄</div>
+            <div style="font-weight:700; font-size:14px;">Drop PDF, DOCX, or TXT resume here</div>
+            <div class="muted" style="margin-top:4px;">or click to browse from your laptop</div>
+            <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" hidden onchange="handleFileSelected(this.files[0])" />
+          </div>
+          <div id="uploadStatus" class="muted" style="margin-top:10px;"></div>
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="loadSample()">Load Aarav Mehta Sample CV</button>
+            <button class="btn btn-sm btn-primary" onclick="runAnalyze(); switchStageView('analytics')">Analyze Verified Skills</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Job Description Matcher</div>
+          <p class="muted">Paste any target job posting to see Verified Matches, Partial Matches, and Skills to Learn.</p>
+          <label class="field-label">Job Description</label>
+          <textarea id="jdMirror" rows="5" placeholder="Paste full job description..." oninput="syncJD(this.value)"></textarea>
+          <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="runAnalyze(); switchStageView('analytics')">
+            Analyze Skill Match &amp; Score
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 3: TEMPLATES -->
+      <section class="tab-pane" id="tab-templates">
+        <div class="card">
+          <div class="card-title">Job-Profile Templates</div>
+          <p class="muted" style="margin-bottom:10px;">Each template is engineered for a career track and carries into both PDF and DOCX exports.</p>
+          <div class="tpl-grid" id="templateGrid"></div>
+
+          <label class="field-label" style="margin-top:14px;">Accent Color Theme</label>
+          <div class="color-row">
+            <span class="color-dot" style="background:#2563EB" onclick="setAccent('#2563EB')"></span>
+            <span class="color-dot" style="background:#0D9488" onclick="setAccent('#0D9488')"></span>
+            <span class="color-dot" style="background:#E11D48" onclick="setAccent('#E11D48')"></span>
+            <span class="color-dot" style="background:#1E3A8A" onclick="setAccent('#1E3A8A')"></span>
+            <span class="color-dot" style="background:#7C3AED" onclick="setAccent('#7C3AED')"></span>
+            <span class="color-dot" style="background:#0369A1" onclick="setAccent('#0369A1')"></span>
+            <input type="color" id="customAccent" value="#2563EB" onchange="setAccent(this.value)" style="width:36px; height:28px; padding:2px; border-radius:8px; cursor:pointer;" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SKILLS LAB (VERIFIED vs RECOMMENDED vs TO LEARN) -->
+      <section class="tab-pane" id="tab-skills">
+        <div class="card">
+          <div class="card-title">
+            <span>Verified Skills on Your Resume</span>
+            <button class="btn btn-sm" onclick="autoOrganizeSkills()">Auto-Organize</button>
+          </div>
+          <p class="muted" style="margin-bottom:10px;">Only skills listed here appear on your resume and count as verified in your Match Score.</p>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Add Verified Skill</label>
+              <input type="text" id="newSkillName" placeholder="e.g. FastAPI, Redis, Figma" onkeydown="if(event.key==='Enter') addSkillFromInput()" />
+            </div>
+            <div>
+              <label class="field-label">Category</label>
+              <select id="newSkillCat"></select>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px; align-items:end;">
+            <div>
+              <label class="field-label">Proficiency</label>
+              <select id="newSkillLevel">
+                <option value="Expert">Expert</option>
+                <option value="Proficient" selected>Proficient</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Learning">Learning</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="addSkillFromInput()">+ Verify &amp; Add Skill</button>
+          </div>
+          <div id="organizedSkillsWrap" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span style="color:#7dd3fc;">Recommended Skills (If You Know Them)</span>
+            <span class="muted">Click to verify &amp; add</span>
+          </div>
+          <p class="muted" style="margin-bottom:8px;">Adjacent skills related to your verified experience. Add only if you genuinely have hands-on experience.</p>
+          <div id="skillSuggestionsWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span style="color:#fcd34d;">Skills to Learn (Gap Roadmap)</span>
+            <span class="muted">Not on CV</span>
+          </div>
+          <p class="muted" style="margin-bottom:8px;">Target job/profile skills missing from your resume. Excluded from Match Score until learned and verified.</p>
+          <div id="skillsToLearnWrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EDIT CV -->
+      <section class="tab-pane" id="tab-edit">
+        <div class="card">
+          <div class="card-title">Header &amp; Contact</div>
+          <div class="grid-2">
+            <div><label class="field-label">Full Name</label><input type="text" id="edName" oninput="updateField('name', this.value)" /></div>
+            <div><label class="field-label">Target Role Title</label><input type="text" id="edTitle" oninput="updateField('title', this.value)" /></div>
+            <div><label class="field-label">Email</label><input type="email" id="edEmail" oninput="updateField('email', this.value)" /></div>
+            <div><label class="field-label">Phone</label><input type="text" id="edPhone" oninput="updateField('phone', this.value)" /></div>
+            <div><label class="field-label">Location</label><input type="text" id="edLocation" oninput="updateField('location', this.value)" /></div>
+            <div><label class="field-label">Links (LinkedIn / GitHub)</label><input type="text" id="edLinks" oninput="updateField('links', this.value)" /></div>
+          </div>
+          <label class="field-label">Professional Summary</label>
+          <textarea id="edSummary" rows="3" oninput="updateField('summary', this.value)"></textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Experience</span><button class="btn btn-sm btn-primary" onclick="addExperience()">+ Add Role</button></div>
+          <div id="edExperienceWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Projects</span><button class="btn btn-sm btn-primary" onclick="addProject()">+ Add Project</button></div>
+          <div id="edProjectsWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Education &amp; Certifications</span><button class="btn btn-sm btn-primary" onclick="addEducation()">+ Add Degree</button></div>
+          <div id="edEducationWrap"></div>
+          <label class="field-label">Certifications (comma-separated)</label>
+          <input type="text" id="edCerts" oninput="updateCerts(this.value)" placeholder="AWS Certified Cloud Practitioner" />
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-bar">
+      <div class="view-switch">
+        <button class="view-btn active" id="vPreview" onclick="switchStageView('preview')">Live Resume Preview</button>
+        <button class="view-btn" id="vAnalytics" onclick="switchStageView('analytics')">Skill Match &amp; ATS Analytics</button>
+      </div>
+      <div class="muted" id="activeTemplateLabel">Template: Tech Minimalist</div>
+    </div>
+
+    <div class="stage-scroll">
+      <article class="cv-sheet" id="cvPreview"></article>
+
+      <section class="analytics-wrap" id="analyticsView">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="muted">Match Score</div><div class="kpi-val" id="kAts">--</div><div class="bar-track"><div class="bar-fill" id="bAts" style="width:0%"></div></div></div>
+          <div class="kpi-card"><div class="muted">Verified Skill Match</div><div class="kpi-val" id="kSkill">--%</div><div class="bar-track"><div class="bar-fill" id="bSkill" style="width:0%"></div></div></div>
+          <div class="kpi-card"><div class="muted">Experience Relevance</div><div class="kpi-val" id="kRel">--%</div><div class="bar-track"><div class="bar-fill" id="bRel" style="width:0%"></div></div></div>
+          <div class="kpi-card"><div class="muted">Action Verb Power</div><div class="kpi-val" id="kVerb">--%</div><div class="bar-track"><div class="bar-fill" id="bVerb" style="width:0%"></div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Transparent Score Calculation</span>
+            <span class="muted" id="formulaSummary"></span>
+          </div>
+          <div id="breakdownWrap"></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title" style="color:#6ee7b7;">Matched (Verified)</div>
+            <div id="matchedSkillsWrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="color:#7dd3fc;">Partially Matched (50% Credit)</div>
+            <div id="partialSkillsWrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="color:#fcd34d;">Missing / Skills to Learn</div>
+            <div id="missingSkillsWrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Diagnostics &amp; Learning Roadmap</div>
+          <div id="diagnosticsWrap"></div>
+          <div id="certSuggestWrap" style="margin-top:10px;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const PRESETS = {
+    swe: {
+      profile: "software_engineer",
+      prompt: "Tailor my resume for a Software & Cloud Engineering role. Highlight my verified Python, Flask, PostgreSQL, REST API, and Docker experience, upgrade weak starter verbs into crisp engineering impact language, and keep all dates, roles, and metrics strictly factual."
+    },
+    data: {
+      profile: "data_ai",
+      prompt: "Reframe my summary and project descriptions for a Data & AI Engineering track using my verified Python, SQL, Pandas, and SmartDoc Extractor work. Emphasize data processing accuracy and pipeline reliability without adding any unverified skills."
+    },
+    ats: {
+      profile: "software_engineer",
+      prompt: "Optimize my CV for ATS readability and fast-paced startup teams. Replace passive wording like 'Worked on' and 'Helped' with strong action verbs and build a concise summary grounded strictly in my verified education, skills, and experience."
+    },
+    pm: {
+      profile: "product_design",
+      prompt: "Emphasize product impact, cross-functional delivery, Agile collaboration, and measurable user-facing latency improvements from my verified experience without inventing unverified tools or numbers."
+    }
+  };
+
+  const state = {
+    resume: null,
+    templates: {},
+    jobProfiles: {},
+    skillCategories: [],
+    selectedTemplate: "tech_minimal",
+    selectedProfile: "software_engineer",
+    accent: "#2563EB",
+    analysis: null,
+    stageView: "preview",
+    sourceLabel: "Sample Resume (Aarav Mehta)"
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function updatePromptCounter() {
+    const el = document.getElementById("aiPrompt");
+    const len = el.value.length;
+    const counter = document.getElementById("charCounter");
+    counter.textContent = `${len} / 2000`;
+    counter.classList.toggle("near-limit", len >= 1800);
+  }
+
+  function selectPreset(key, cardEl) {
+    const preset = PRESETS[key];
+    if (!preset) return;
+    document.querySelectorAll(".preset-card").forEach(c => c.classList.remove("selected"));
+    if (cardEl) cardEl.classList.add("selected");
+    document.getElementById("aiPrompt").value = preset.prompt;
+    updatePromptCounter();
+
+    state.selectedProfile = preset.profile;
+    document.getElementById("profileSelect").value = preset.profile;
+    const prof = state.jobProfiles[preset.profile];
+    if (prof && prof.default_template) selectTemplate(prof.default_template, true);
+    runAnalyze();
+  }
+
+  function tryExamplePrompt() {
+    const firstCard = document.querySelector('.preset-card[data-preset="swe"]');
+    selectPreset("swe", firstCard);
+    showToast("Loaded example prompt — feel free to edit it!");
+  }
+
+  function clearPrompt() {
+    document.getElementById("aiPrompt").value = "";
+    document.querySelectorAll(".preset-card").forEach(c => c.classList.remove("selected"));
+    updatePromptCounter();
+  }
+
+  function updateSourceBadge() {
+    const r = state.resume || {};
+    document.getElementById("activeSourceLabel").textContent = `Active CV: ${state.sourceLabel}`;
+    document.getElementById("activeSourceStats").textContent =
+      `${(r.skills || []).length} verified skills • ${(r.experience || []).length} roles • ${(r.projects || []).length} projects`;
+  }
+
+  async function init() {
+    const res = await fetch("/api/bootstrap");
+    const data = await res.json();
+    state.templates = data.templates;
+    state.jobProfiles = data.job_profiles;
+    state.skillCategories = data.skill_categories;
+    state.resume = data.resume;
+    state.analysis = data.analysis;
+
+    populateSelects();
+    renderTemplates();
+    syncEditorInputs();
+    updateSourceBadge();
+    updatePromptCounter();
+    renderSkillsLab();
+    renderPreview();
+    renderAnalytics();
+  }
+
+  function populateSelects() {
+    const profSel = document.getElementById("profileSelect");
+    profSel.innerHTML = Object.values(state.jobProfiles).map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join("");
+    profSel.value = state.selectedProfile;
+
+    const catSel = document.getElementById("newSkillCat");
+    catSel.innerHTML = state.skillCategories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
+  }
+
+  function switchStageView(view) {
+    state.stageView = view;
+    document.getElementById("vPreview").classList.toggle("active", view === "preview");
+    document.getElementById("vAnalytics").classList.toggle("active", view === "analytics");
+    document.getElementById("cvPreview").classList.toggle("hidden", view !== "preview");
+    document.getElementById("analyticsView").classList.toggle("active", view === "analytics");
+  }
+
+  function syncJD(val) {
+    document.getElementById("jdInput").value = val;
+    document.getElementById("jdMirror").value = val;
+  }
+
+  function onProfileChange() {
+    state.selectedProfile = document.getElementById("profileSelect").value;
+    const prof = state.jobProfiles[state.selectedProfile];
+    if (prof && prof.default_template) selectTemplate(prof.default_template, true);
+    runAnalyze();
+  }
+
+  function renderTemplates() {
+    document.getElementById("templateGrid").innerHTML = Object.values(state.templates).map(t => `
+      <div class="tpl-card ${state.selectedTemplate === t.id ? 'selected' : ''}" onclick="selectTemplate('${t.id}', false)">
+        <div class="tpl-swatch" style="background:${t.accent}"></div>
+        <div class="tpl-name">${esc(t.name)}</div>
+        <div class="tpl-desc">${esc(t.tagline)}</div>
+      </div>
+    `).join("");
+  }
+
+  function selectTemplate(tplId, keepProfile) {
+    const tpl = state.templates[tplId];
+    if (!tpl) return;
+    state.selectedTemplate = tplId;
+    state.accent = tpl.accent;
+    document.documentElement.style.setProperty("--cv-accent", state.accent);
+    document.getElementById("customAccent").value = state.accent;
+    document.getElementById("activeTemplateLabel").textContent = `Template: ${tpl.name}`;
+    if (!keepProfile && tpl.profile_id) {
+      state.selectedProfile = tpl.profile_id;
+      document.getElementById("profileSelect").value = tpl.profile_id;
+      runAnalyze();
+    }
+    renderTemplates();
+    renderPreview();
+  }
+
+  function setAccent(hex) {
+    state.accent = hex;
+    document.documentElement.style.setProperty("--cv-accent", hex);
+    document.getElementById("customAccent").value = hex;
+    renderPreview();
+  }
+
+  const dz = document.getElementById("dropzone");
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+  dz.addEventListener("drop", e => {
+    e.preventDefault(); dz.classList.remove("dragover");
+    if (e.dataTransfer.files.length) handleFileSelected(e.dataTransfer.files[0]);
+  });
+
+  async function handleFileSelected(file) {
+    if (!file) return;
+    const status = document.getElementById("uploadStatus");
+    status.textContent = `Parsing ${file.name}...`;
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("job_profile_id", state.selectedProfile);
+    fd.append("job_description", document.getElementById("jdInput").value);
+
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      status.textContent = data.error || "Upload failed.";
+      showToast(data.error || "Upload failed");
+      return;
+    }
+    state.resume = data.resume;
+    state.analysis = data.analysis;
+    state.sourceLabel = data.filename;
+    status.textContent = `Loaded "${data.filename}" — extracted ${(state.resume.skills || []).length} verified skills & ${(state.resume.experience || []).length} roles.`;
+    updateSourceBadge();
+    syncEditorInputs();
+    renderSkillsLab();
+    renderPreview();
+    renderAnalytics();
+    showToast(`Loaded ${data.filename}`);
+  }
+
+  async function loadSample() {
+    const res = await fetch("/api/bootstrap");
+    const data = await res.json();
+    state.resume = data.resume;
+    state.analysis = data.analysis;
+    state.sourceLabel = "Sample Resume (Aarav Mehta)";
+    updateSourceBadge();
+    syncEditorInputs();
+    renderSkillsLab();
+    renderPreview();
+    renderAnalytics();
+    showToast("Aarav Mehta sample CV loaded");
+  }
+
+  async function runAnalyze() {
+    const jd = document.getElementById("jdInput").value;
+    document.getElementById("jdMirror").value = jd;
+    const res = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resume: state.resume, job_profile_id: state.selectedProfile, job_description: jd })
+    });
+    const data = await res.json();
+    state.analysis = data.analysis;
+    renderSkillsLab();
+    renderAnalytics();
+  }
+
+  async function runEnhance() {
+    const btn = document.getElementById("btnEnhance");
+    const prompt = document.getElementById("aiPrompt").value;
+    const jd = document.getElementById("jdInput").value;
+    const apiKey = document.getElementById("apiKeyInput").value;
+
+    btn.disabled = true;
+    btn.textContent = "Enhancing Factual Resume...";
+    try {
+      const res = await fetch("/api/enhance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resume: state.resume, prompt, job_profile_id: state.selectedProfile, job_description: jd, api_key: apiKey
+        })
+      });
+      const data = await res.json();
+      state.resume = data.resume;
+      state.analysis = data.analysis;
+      if (data.recommended_profile_id && state.jobProfiles[data.recommended_profile_id]) {
+        state.selectedProfile = data.recommended_profile_id;
+        document.getElementById("profileSelect").value = data.recommended_profile_id;
+      }
+      if (data.recommended_template_id && state.templates[data.recommended_template_id]) {
+        selectTemplate(data.recommended_template_id, true);
+      }
+
+      document.getElementById("enhanceReportCard").style.display = "block";
+      document.getElementById("enhanceEngineBadge").textContent = data.engine_used || "CVPulse Factual AI";
+      document.getElementById("scoreBefore").textContent = data.before_score;
+      document.getElementById("scoreAfter").textContent = data.after_score;
+
+      const delta = data.after_score - data.before_score;
+      document.getElementById("scoreDeltaBadge").textContent = delta >= 0 ? `+${delta} pts` : `${delta} pts`;
+
+      const bComps = (data.before_analysis && data.before_analysis.score_breakdown && data.before_analysis.score_breakdown.components) || [];
+      const aComps = (data.analysis && data.analysis.score_breakdown && data.analysis.score_breakdown.components) || [];
+      document.getElementById("beforeAfterBreakdown").innerHTML = aComps.map((ac, i) => {
+        const bp = bComps[i] ? bComps[i].points : ac.points;
+        return `<div>• ${esc(ac.label)}: ${bp} → <strong>${ac.points}</strong> / ${ac.max_points} pts</div>`;
+      }).join("");
+
+      document.getElementById("changesList").innerHTML = (data.changes_summary || []).map(c => `<li>${esc(c)}</li>`).join("");
+
+      updateSourceBadge();
+      syncEditorInputs();
+      renderSkillsLab();
+      renderPreview();
+      renderAnalytics();
+      switchStageView("preview");
+      showToast(`Enhanced truthfully! Match Score: ${data.before_score} → ${data.after_score}`);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg> Enhance CV`;
+    }
+  }
+
+  function groupSkills(skills) {
+    const grouped = {};
+    for (const s of (skills || [])) {
+      const cat = s.category || "Programming & Core";
+      if (!grouped[cat]) grouped[cat] = [];
+      grouped[cat].push(s);
+    }
+    return grouped;
+  }
+
+  function renderSkillsLab() {
+    const grouped = groupSkills(state.resume.skills);
+    const wrap = document.getElementById("organizedSkillsWrap");
+    const entries = Object.entries(grouped);
+    wrap.innerHTML = !entries.length
+      ? `<div class="muted">No verified skills listed yet.</div>`
+      : entries.map(([cat, list]) => `
+        <div class="skill-group">
+          <div class="skill-group-head"><span>${esc(cat)}</span><span>${list.length}</span></div>
+          <div>
+            ${list.map(s => {
+              const idx = state.resume.skills.indexOf(s);
+              return `
+                <span class="skill-pill">
+                  <span>${esc(s.name)}</span>
+                  <select onchange="updateSkillLevel(${idx}, this.value)">
+                    ${["Expert", "Proficient", "Intermediate", "Learning"].map(lv =>
+                      `<option value="${lv}" ${s.level === lv ? "selected" : ""}>${lv}</option>`
+                    ).join("")}
+                  </select>
+                  <button onclick="removeSkill(${idx})" title="Remove">×</button>
+                </span>`;
+            }).join("")}
+          </div>
+        </div>`).join("");
+
+    const rec = (state.analysis && state.analysis.recommended_skills) || [];
+    document.getElementById("skillSuggestionsWrap").innerHTML = rec.length
+      ? rec.map(sk => `<span class="suggest-pill" onclick="quickAddSkill('${esc(sk).replace(/'/g, "\\'")}')">+ Verify &amp; Add ${esc(sk)}</span>`).join("")
+      : `<span class="muted">No additional adjacent skills suggested.</span>`;
+
+    const learn = (state.analysis && state.analysis.skills_to_learn) || [];
+    document.getElementById("skillsToLearnWrap").innerHTML = learn.length
+      ? learn.map(sk => `<span class="learn-pill">📘 ${esc(sk)}</span>`).join("")
+      : `<span class="muted">All target skills for this profile are verified!</span>`;
+  }
+
+  function addSkillFromInput() {
+    const inp = document.getElementById("newSkillName");
+    const name = inp.value.trim();
+    if (!name) return;
+    if (state.resume.skills.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+      showToast(`${name} is already verified on your CV.`);
+      return;
+    }
+    state.resume.skills.push({
+      name,
+      category: document.getElementById("newSkillCat").value,
+      level: document.getElementById("newSkillLevel").value
+    });
+    inp.value = "";
+    updateSourceBadge();
+    renderSkillsLab();
+    renderPreview();
+    runAnalyze();
+    showToast(`Verified & added ${name}`);
+  }
+
+  function quickAddSkill(name) {
+    if (state.resume.skills.some(s => s.name.toLowerCase() === name.toLowerCase())) return;
+    state.resume.skills.push({ name, category: "", level: "Proficient" });
+    autoOrganizeSkills(true);
+    showToast(`Verified & added ${name}`);
+  }
+
+  function updateSkillLevel(idx, level) {
+    if (state.resume.skills[idx]) {
+      state.resume.skills[idx].level = level;
+      renderPreview();
+    }
+  }
+
+  function removeSkill(idx) {
+    state.resume.skills.splice(idx, 1);
+    updateSourceBadge();
+    renderSkillsLab();
+    renderPreview();
+    runAnalyze();
+  }
+
+  async function autoOrganizeSkills(silent = false) {
+    const res = await fetch("/api/skills/organize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ skills: state.resume.skills })
+    });
+    const data = await res.json();
+    state.resume.skills = data.skills;
+    updateSourceBadge();
+    renderSkillsLab();
+    renderPreview();
+    runAnalyze();
+    if (!silent) showToast("Verified skills organized & deduplicated!");
+  }
+
+  function syncEditorInputs() {
+    const r = state.resume;
+    document.getElementById("edName").value = r.name || "";
+    document.getElementById("edTitle").value = r.title || "";
+    document.getElementById("edEmail").value = r.email || "";
+    document.getElementById("edPhone").value = r.phone || "";
+    document.getElementById("edLocation").value = r.location || "";
+    document.getElementById("edLinks").value = r.links || "";
+    document.getElementById("edSummary").value = r.summary || "";
+    document.getElementById("edCerts").value = (r.certifications || []).join(", ");
+    renderExperienceEditor();
+    renderProjectsEditor();
+    renderEducationEditor();
+  }
+
+  function updateField(field, val) { state.resume[field] = val; renderPreview(); }
+  function updateCerts(val) { state.resume.certifications = val.split(",").map(s => s.trim()).filter(Boolean); renderPreview(); }
+
+  function renderExperienceEditor() {
+    document.getElementById("edExperienceWrap").innerHTML = (state.resume.experience || []).map((exp, i) => `
+      <div class="item-box">
+        <div class="grid-2">
+          <input type="text" value="${esc(exp.role)}" placeholder="Job Title" oninput="state.resume.experience[${i}].role=this.value; renderPreview();" />
+          <input type="text" value="${esc(exp.company)}" placeholder="Company" oninput="state.resume.experience[${i}].company=this.value; renderPreview();" />
+        </div>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="text" value="${esc(exp.period)}" placeholder="2023 – Present" oninput="state.resume.experience[${i}].period=this.value; renderPreview();" />
+          <button class="btn btn-sm" style="color:#fda4af;" onclick="state.resume.experience.splice(${i},1); renderExperienceEditor(); renderPreview(); updateSourceBadge();">Delete</button>
+        </div>
+        <label class="field-label">Impact Bullets (one per line)</label>
+        <textarea rows="3" oninput="state.resume.experience[${i}].bullets=this.value.split('\\n').map(x=>x.trim()).filter(Boolean); renderPreview();">${esc((exp.bullets || []).join("\n"))}</textarea>
+      </div>
+    `).join("");
+  }
+
+  function addExperience() {
+    state.resume.experience.unshift({ role: "Role Title", company: "Company", period: "2025 – Present", bullets: ["Delivered project milestone."] });
+    updateSourceBadge(); renderExperienceEditor(); renderPreview();
+  }
+
+  function renderProjectsEditor() {
+    document.getElementById("edProjectsWrap").innerHTML = (state.resume.projects || []).map((p, i) => `
+      <div class="item-box">
+        <div class="grid-2">
+          <input type="text" value="${esc(p.name)}" placeholder="Project Name" oninput="state.resume.projects[${i}].name=this.value; renderPreview();" />
+          <input type="text" value="${esc(p.tech)}" placeholder="Tech Stack" oninput="state.resume.projects[${i}].tech=this.value; renderPreview();" />
+        </div>
+        <textarea rows="2" style="margin-top:6px;" oninput="state.resume.projects[${i}].bullets=this.value.split('\\n').map(x=>x.trim()).filter(Boolean); renderPreview();">${esc((p.bullets || []).join("\n"))}</textarea>
+        <button class="btn btn-sm" style="margin-top:6px; color:#fda4af;" onclick="state.resume.projects.splice(${i},1); renderProjectsEditor(); renderPreview(); updateSourceBadge();">Remove Project</button>
+      </div>
+    `).join("");
+  }
+
+  function addProject() {
+    state.resume.projects.push({ name: "New Project", tech: "Python", bullets: ["Built and tested core workflow."] });
+    updateSourceBadge(); renderProjectsEditor(); renderPreview();
+  }
+
+  function renderEducationEditor() {
+    document.getElementById("edEducationWrap").innerHTML = (state.resume.education || []).map((ed, i) => `
+      <div class="item-box">
+        <div class="grid-2">
+          <input type="text" value="${esc(ed.degree)}" placeholder="Degree" oninput="state.resume.education[${i}].degree=this.value; renderPreview();" />
+          <input type="text" value="${esc(ed.school)}" placeholder="University" oninput="state.resume.education[${i}].school=this.value; renderPreview();" />
+        </div>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="text" value="${esc(ed.year)}" placeholder="Year" oninput="state.resume.education[${i}].year=this.value; renderPreview();" />
+          <button class="btn btn-sm" style="color:#fda4af;" onclick="state.resume.education.splice(${i},1); renderEducationEditor(); renderPreview();">Remove</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function addEducation() {
+    state.resume.education.push({ degree: "B.S. in Computer Science", school: "University", year: "2024" });
+    renderEducationEditor(); renderPreview();
+  }
+
+  function renderPreview() {
+    const r = state.resume;
+    const tpl = state.templates[state.selectedTemplate] || { layout: "clean_header", font_style: "sans" };
+    const sheet = document.getElementById("cvPreview");
+    sheet.className = `cv-sheet ${tpl.font_style === "serif" ? "serif" : ""} layout-${tpl.layout}`;
+    if (state.stageView !== "preview") sheet.classList.add("hidden");
+
+    const contact = [r.email, r.phone, r.location, r.links].filter(Boolean).map(esc).join("  •  ");
+    const grouped = groupSkills(r.skills);
+    const headerInner = `
+      <div class="cv-name">${esc(r.name || "Candidate Name")}</div>
+      ${r.title ? `<div class="cv-role">${esc(r.title)}</div>` : ""}
+      ${contact ? `<div class="cv-contact">${contact}</div>` : ""}
+    `;
+
+    const headerHtml = tpl.layout === "banner_top"
+      ? `<div class="cv-banner">${headerInner}</div>`
+      : (tpl.layout === "classic_serif"
+        ? `<div class="cv-header-center">${headerInner}</div><div class="cv-rule"></div>`
+        : `<div>${headerInner}</div><div class="cv-rule"></div>`);
+
+    const summaryHtml = r.summary ? `<div class="cv-sec-title">Professional Summary</div><p class="cv-p">${esc(r.summary)}</p>` : "";
+    const skillsHtml = Object.keys(grouped).length ? `
+      <div class="cv-sec-title">Verified Skills &amp; Competencies</div>
+      ${Object.entries(grouped).map(([cat, list]) =>
+        `<div class="cv-skill-row"><strong>${esc(cat)}:</strong> ${list.map(x => esc(x.name)).join(", ")}</div>`
+      ).join("")}
+    ` : "";
+    const expHtml = (r.experience && r.experience.length) ? `
+      <div class="cv-sec-title">Professional Experience</div>
+      ${r.experience.map(e => `
+        <div class="cv-exp-item">
+          <div class="cv-exp-head">
+            <div class="cv-exp-title">${esc(e.role)}${e.company ? ` — <span style="font-weight:500;">${esc(e.company)}</span>` : ""}</div>
+            <div class="cv-exp-period">${esc(e.period)}</div>
+          </div>
+          <ul class="cv-bullets">${(e.bullets || []).map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+        </div>`).join("")}
+    ` : "";
+    const projHtml = (r.projects && r.projects.length) ? `
+      <div class="cv-sec-title">Key Projects</div>
+      ${r.projects.map(p => `
+        <div class="cv-exp-item">
+          <div class="cv-exp-title">${esc(p.name)}${p.tech ? ` <span style="font-weight:500; color:#475569;">| ${esc(p.tech)}</span>` : ""}</div>
+          <ul class="cv-bullets">${(p.bullets || []).map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+        </div>`).join("")}
+    ` : "";
+    const eduHtml = (r.education && r.education.length) ? `
+      <div class="cv-sec-title">Education</div>
+      ${r.education.map(ed => `
+        <div class="cv-exp-head" style="margin-bottom:4px;">
+          <div class="cv-p"><strong>${esc(ed.degree)}</strong>${ed.school ? ` — ${esc(ed.school)}` : ""}</div>
+          <div class="cv-exp-period">${esc(ed.year)}</div>
+        </div>`).join("")}
+    ` : "";
+    const certHtml = (r.certifications && r.certifications.length)
+      ? `<div class="cv-sec-title">Certifications</div><ul class="cv-bullets">${r.certifications.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : "";
+
+    sheet.innerHTML = tpl.layout === "sidebar_left"
+      ? `${headerHtml}<div class="cv-two-col"><div class="cv-sidebar">${skillsHtml}${eduHtml}${certHtml}</div><div>${summaryHtml}${expHtml}${projHtml}</div></div>`
+      : `${headerHtml}${summaryHtml}${skillsHtml}${expHtml}${projHtml}${eduHtml}${certHtml}`;
+  }
+
+  function renderAnalytics() {
+    const a = state.analysis;
+    if (!a) return;
+    document.getElementById("topAtsScore").textContent = a.ats_score;
+    document.getElementById("atsDot").style.background = a.ats_score >= 75 ? "#10b981" : (a.ats_score >= 55 ? "#f59e0b" : "#f43f5e");
+    document.getElementById("kAts").textContent = a.ats_score;
+    document.getElementById("bAts").style.width = `${a.ats_score}%`;
+    document.getElementById("kSkill").textContent = `${a.skill_match_pct}%`;
+    document.getElementById("bSkill").style.width = `${a.skill_match_pct}%`;
+    document.getElementById("kRel").textContent = `${a.tfidf_pct}%`;
+    document.getElementById("bRel").style.width = `${a.tfidf_pct}%`;
+    document.getElementById("kVerb").textContent = `${a.verb_pct}%`;
+    document.getElementById("bVerb").style.width = `${a.verb_pct}%`;
+
+    const bd = a.score_breakdown || {};
+    document.getElementById("formulaSummary").textContent = bd.formula || "";
+    document.getElementById("breakdownWrap").innerHTML = (bd.components || []).map(c => `
+      <div class="breakdown-row">
+        <span>${esc(c.label)}</span>
+        <span style="font-weight:700;">${c.pct}% → <span style="color:#6ee7b7;">${c.points}</span> / ${c.max_points} pts</span>
+      </div>
+    `).join("");
+
+    document.getElementById("matchedSkillsWrap").innerHTML = (a.matched_skills || []).length
+      ? a.matched_skills.map(s => `<span class="skill-pill" style="border-color:rgba(16,185,129,0.4); color:#6ee7b7;">✓ ${esc(s)}</span>`).join("")
+      : `<span class="muted">No exact verified skill matches yet.</span>`;
+
+    const partial = a.partially_matched_skills || [];
+    document.getElementById("partialSkillsWrap").innerHTML = partial.length
+      ? partial.map(p => `<div style="margin-bottom:6px;"><span class="suggest-pill" style="margin:0 6px 2px 0;" onclick="quickAddSkill('${esc(p.name).replace(/'/g, "\\'")}')">~ ${esc(p.name)}</span><div class="muted" style="font-size:11px;">${esc(p.reason)}</div></div>`).join("")
+      : `<span class="muted">No partial matches detected.</span>`;
+
+    document.getElementById("missingSkillsWrap").innerHTML = (a.missing_skills || []).length
+      ? a.missing_skills.map(s => `<span class="learn-pill">📘 ${esc(s)}</span>`).join("")
+      : `<span class="muted">Zero missing target skills!</span>`;
+
+    document.getElementById("diagnosticsWrap").innerHTML = (a.diagnostics || []).map(d => `
+      <div class="diag-item ${d.type}">
+        <div style="font-weight:700; font-size:13px;">${esc(d.title)}</div>
+        <div class="muted">${esc(d.detail)}</div>
+      </div>`).join("");
+
+    const certs = a.recommended_certifications || [];
+    document.getElementById("certSuggestWrap").innerHTML = certs.length
+      ? `<div class="muted" style="margin-bottom:6px;">Recommended Certifications to Earn for this Profile:</div>` +
+        certs.map(c => `<span class="learn-pill">🎓 ${esc(c)}</span>`).join("")
+      : "";
+  }
+
+  async function exportFile(type) {
+    const btn = document.getElementById(type === "pdf" ? "btnDownloadPdf" : "btnDownloadDocx");
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = `Generating ${type.toUpperCase()}...`;
+    try {
+      const res = await fetch(`/api/export/${type}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resume: state.resume, template_id: state.selectedTemplate, accent: state.accent })
+      });
+      if (!res.ok) { showToast(`Failed to generate ${type.toUpperCase()}`); return; }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (state.resume.name || "Resume").replace(/[^A-Za-z0-9_-]+/g, "_");
+      a.href = url;
+      a.download = `${safeName}_Enhanced_CVPulse.${type}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${safeName}_Enhanced_CVPulse.${type}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
